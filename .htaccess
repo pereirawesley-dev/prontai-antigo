@@ -1,0 +1,60 @@
+RewriteEngine On
+RewriteBase /
+
+# --- 0. CABEÇALHOS DE SEGURANÇA (PAGE SPEED & PROTEÇÃO) ---
+<IfModule mod_headers.c>
+    # 1. HSTS: Força HTTPS por 1 ano e permite pré-carregamento
+    Header set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+
+    # 2. Proteção Extra
+    Header set X-XSS-Protection "1; mode=block"
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # 3. CSP CORRIGIDA (Adicionado TagManager em img-src)
+    # Atenção: Mantenha as barras invertidas (\) para que o servidor leia como uma linha única.
+    Header set Content-Security-Policy "default-src 'self'; \
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://npmcdn.com https://www.googletagmanager.com https://www.google-analytics.com https://esm.sh; \
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; \
+    img-src 'self' data: https://www.gstatic.com https://*.googleusercontent.com https://www.google-analytics.com https://www.googletagmanager.com https://cdn.discordapp.com; \
+    font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; \
+    connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.google-analytics.com https://stats.g.doubleclick.net https://cdnjs.cloudflare.com https://esm.sh https://cdn.jsdelivr.net; \
+    object-src 'none'; \
+    base-uri 'self';"
+</IfModule>
+
+# --- 1. FORÇAR HTTPS ---
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# --- 1.5. SEO: FORÇAR SEM WWW ---
+RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
+RewriteRule ^(.*)$ https://%1%{REQUEST_URI} [L,R=301]
+
+# --- 2. PWA ---
+<FilesMatch "^(manifest\.json|sw\.js|favicon\.png)$">
+    Satisfy Any
+    Allow from all
+</FilesMatch>
+
+# --- 3. SEGURANÇA GERAL ---
+Options -Indexes
+<FilesMatch "^(config\.php|composer\.json|\.env|\.git|router\.php|database-.*\.sql|\.htpasswd)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# --- 4. PERFORMANCE ---
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# --- 5. SITEMAP ---
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# --- 6. ROTEAMENTO SPA ---
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^api\.php - [L]
+RewriteRule ^ index.php [QSA,L]

@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+
+# Bloqueia áreas administrativas e técnicas
+Disallow: /api.php
+Disallow: /dashboard
+Disallow: /config.php
+
+# Bloqueia uploads gerais, mas PERMITE imagens do blog para SEO
+Disallow: /uploads/
+Allow: /uploads/blog/
+
+# Indica o sitemap oficial (XML mascarado)
+Sitemap: https://prontai.com/sitemap.xml

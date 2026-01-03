@@ -1,0 +1,16 @@
+# 1. Segurança: Impede a listagem de diretórios
+# (Se alguém acessar prontai.com/uploads/, verá um erro 403 em vez da lista de arquivos)
+Options -Indexes
+
+# 2. Segurança Crítica: Bloqueia execução de scripts
+# Impede que arquivos PHP, Python, Perl, etc sejam acessados ou executados nesta pasta
+<FilesMatch "\.(php|php3|php4|php5|php7|phtml|pl|py|jsp|asp|exe|sh|cgi)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# 3. Segurança Adicional: Evita interpretação de scripts disfarçados
+# Força o servidor a tratar tudo como arquivo estático, prevenindo ataques de MIME-type
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
